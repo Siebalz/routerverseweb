@@ -136,4 +136,54 @@ class MikhmonVpnBundleTest extends TestCase
 
         $this->actingAs($user)->get(route('services.my-servers'))->assertOk()->assertSee(route('hosting.show', $order));
     }
+
+    protected function pesananLamaTanpaVpn(User $user, string $sub = 'lovelove'): Order
+    {
+        $order = Order::create([
+            'user_id' => $user->id, 'category' => 'hosting', 'service_name' => 'Mikhmon Online',
+            'price' => 10000, 'price_label' => 'Rp 10.000 / bulan', 'status' => 'selesai',
+        ]);
+        $order->activateForOneMonth();
+        $order->save();
+        \App\Models\ServerInstance::create(['order_id' => $order->id, 'status' => 'active', 'mikhmon_subdomain' => $sub.'.mikhmonverse.my.id']);
+
+        return $order;
+    }
+
+    public function test_buka_halaman_kelola_pesanan_lama_membuat_dan_mengaktifkan_vpn_otomatis(): void
+    {
+        $user = User::factory()->create();
+        $order = $this->pesananLamaTanpaVpn($user);
+        $this->assertSame(0, VpnAccount::where('order_id', $order->id)->count());
+
+        $this->actingAs($user)->get(route('hosting.show', $order))->assertOk()->assertDontSee('Pesan VPN Remote');
+
+        $vpn = VpnAccount::where('order_id', $order->id)->firstOrFail();
+        $this->assertSame('lovelove', $vpn->username);
+        $this->assertSame('active', $vpn->status);
+        $this->assertNotNull($vpn->ports()->first()->public_port);
+    }
+
+    public function test_perintah_vpn_bonus_mengisi_semua_pesanan_mikhmon_lama(): void
+    {
+        $a = $this->pesananLamaTanpaVpn(User::factory()->create(), 'tokoa1');
+        $b = $this->pesananLamaTanpaVpn(User::factory()->create(), 'tokob2');
+
+        $this->artisan('mikhmon:vpn-bonus')->assertSuccessful();
+        $this->artisan('mikhmon:vpn-bonus')->assertSuccessful(); // diulang: tidak membuat dobel
+
+        $this->assertSame(1, VpnAccount::where('order_id', $a->id)->count());
+        $this->assertSame(1, VpnAccount::where('order_id', $b->id)->count());
+    }
+
+    public function test_pesanan_expired_tidak_mengaktifkan_vpn_bonus(): void
+    {
+        $user = User::factory()->create();
+        $order = $this->pesananLamaTanpaVpn($user, 'tokolama');
+        $order->update(['expired_at' => now()->subDay()]);
+
+        $this->actingAs($user)->get(route('hosting.show', $order))->assertOk();
+
+        $this->assertSame('pending', VpnAccount::where('order_id', $order->id)->firstOrFail()->status);
+    }
 }

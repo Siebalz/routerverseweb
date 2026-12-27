@@ -71,3 +71,6 @@ Setiap pesanan Mikhmon Online otomatis membuat satu akun VPN Remote berpaket `mi
 
 ### Halaman Kelola Mikhmon Online
 `/dashboard/hosting/{pesanan}` (tombol Kelola di Server Saya) menampilkan alamat dan login Mikhmon, masa aktif, VPN bonus (IP VPN, alamat API publik, script L2TP dengan tombol Salin), langkah menghubungkan router, serta form ganti port API dan password VPN. Halaman ini hanya menampilkan data; form VPN memakai route VPN yang sudah ada.
+
+### Pesanan Mikhmon lama
+Pesanan yang dibuat sebelum bonus VPN ada diberi VPN otomatis saat pemiliknya membuka halaman Kelola. Untuk mengisi semuanya sekaligus: `php artisan mikhmon:vpn-bonus` (aman dijalankan berulang). Pesanan yang sudah expired mendapat akun berstatus menunggu, aktif setelah diperpanjang.

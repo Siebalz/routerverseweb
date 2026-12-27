@@ -101,8 +101,8 @@
                 </dl>
                 <p class="field-hint" style="margin-top:10px">Bonus Mikhmon Online: gratis dan ikut masa aktif Mikhmon.</p>
             @else
-                <p style="margin-top:10px;color:var(--text-2)">Pesanan ini belum punya VPN bonus. Pesan VPN Remote supaya Mikhmon bisa menjangkau router Anda.</p>
-                <div class="btn-bar" style="margin-top:12px"><a class="btn btn-line" href="{{ route('vpn.create') }}">Pesan VPN Remote</a></div>
+                <p style="margin-top:10px;color:var(--text-2)">VPN gratis untuk pesanan ini belum bisa disiapkan sekarang karena server VPN belum siap. Hubungi admin, VPN-nya akan diaktifkan tanpa biaya.</p>
+                <div class="btn-bar" style="margin-top:12px"><a class="btn btn-line" href="https://wa.me/{{ $wa }}?text={{ rawurlencode('Halo, mohon aktifkan VPN gratis untuk Mikhmon Online pesanan #'.$order->id.'.') }}" target="_blank" rel="noopener">Hubungi Admin</a></div>
             @endif
         </section>
     </div>
