@@ -26,7 +26,7 @@ class VpnController extends Controller
     {
         return view('vpn.create', [
             'servers' => $this->servers(),
-            'plans' => config('vpn.plans'),
+            'plans' => $this->orderablePlans(),
             'ports' => config('vpn.ports'),
         ]);
     }
@@ -34,7 +34,7 @@ class VpnController extends Controller
     /** Simpan akun baru + port + pesanan yang menunggu pembayaran. */
     public function store(Request $request)
     {
-        $plans = config('vpn.plans');
+        $plans = $this->orderablePlans();
         $data = $request->validate([
             'server' => ['required', Rule::in(array_keys($this->servers()))],
             'plan' => ['required', Rule::in(array_keys($plans))],
@@ -162,6 +162,11 @@ class VpnController extends Controller
     {
         $this->own($vpn);
 
+        // Akun bonus Mikhmon ikut perpanjangan pesanan Mikhmon, jangan membuat pesanan VPN terpisah.
+        if (config("vpn.plans.{$vpn->plan}.bundled")) {
+            return back()->with('error', 'VPN ini bonus Mikhmon Online dan ikut masa aktif pesanan Mikhmon. Perpanjang lewat pesanan Mikhmon Anda.');
+        }
+
         $pending = $vpn->order_id ? Order::where('id', $vpn->order_id)->where('status', 'pending')->first() : null;
 
         if (! $pending) {
@@ -180,6 +185,12 @@ class VpnController extends Controller
         return redirect()->route('services.my-orders')
             ->with('success', 'Pesanan perpanjangan dibuat. Lanjutkan dengan pembayaran.')
             ->with('last_order_id', $pending->id);
+    }
+
+    /** Paket yang boleh dipesan sendiri (tanpa paket bonus). */
+    protected function orderablePlans(): array
+    {
+        return array_filter(config('vpn.plans'), fn ($p) => empty($p['bundled']));
     }
 
     /** Hanya server yang API MikroTik-nya sudah diisi, supaya pelanggan tidak memesan server yang belum siap. */

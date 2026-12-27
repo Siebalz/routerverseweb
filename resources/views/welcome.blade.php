@@ -32,7 +32,7 @@
 
     $domainHosting = config('provisioning.docker.base_domain');
     $hosting = [
-        ['Mikhmon Online', 'mikhmonwhite.PNG', 183, 193, config('provisioning.docker.price'), ['Pilih alamat sendiri: nama.'.$domainHosting, 'Kelola hotspot dan voucher dari mana saja', 'Router dihubungkan lewat VPN Remote', 'Aktif otomatis setelah dibayar dengan poin']],
+        ['Mikhmon Online', 'mikhmonwhite.PNG', 183, 193, config('provisioning.docker.price'), ['Pilih alamat sendiri: nama.'.$domainHosting, 'Kelola hotspot dan voucher dari mana saja', 'VPN Remote gratis untuk API port 8728', 'Aktif otomatis setelah dibayar dengan poin']],
     ];
 
     $rp = fn ($n) => 'Rp '.number_format($n, 0, ',', '.');

@@ -76,10 +76,12 @@
                         @if ($vpn->expired_at){{ $vpn->expired_at->format('d M Y') }}@if ($vpn->display_status === 'active' && $sisa !== null), {{ $sisa }} hari lagi @endif @else - @endif
                     </dd>
                 </div>
-                <div><dt>Harga perpanjangan</dt><dd>Rp {{ number_format($vpn->price, 0, ',', '.') }} / bulan</dd></div>
+                <div><dt>Harga perpanjangan</dt><dd>@if (config("vpn.plans.{$vpn->plan}.bundled"))Gratis (bonus Mikhmon)@else Rp {{ number_format($vpn->price, 0, ',', '.') }} / bulan @endif</dd></div>
             </dl>
             <div class="btn-bar" style="margin-top:20px">
-                @if ($renewPending)
+                @if (config("vpn.plans.{$vpn->plan}.bundled"))
+                    <p style="font-size:0.9375rem;max-width:60ch">Bonus Mikhmon Online: gratis dan ikut masa aktif pesanan Mikhmon Anda.</p>
+                @elseif ($renewPending)
                     <a class="btn btn-accent" href="{{ route('services.my-orders') }}">Bayar Perpanjangan</a>
                 @elseif ($vpn->status !== 'pending')
                     <form method="POST" action="{{ route('vpn.renew', $vpn) }}">@csrf

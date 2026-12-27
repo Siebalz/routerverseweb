@@ -52,7 +52,7 @@
             <li>Bayar dengan poin dari Pesanan Saya. Setelah lunas, Mikhmon Anda aktif otomatis.</li>
             <li>Buka alamat Anda dan masuk ke Mikhmon dengan login bawaan <strong>mikhmon / 1234</strong>. <strong>Segera ganti</strong> di menu Admin, karena alamat Mikhmon bisa dibuka siapa saja.</li>
         </ol>
-        <p>Untuk menghubungkan router, Anda perlu akun VPN Remote agar Mikhmon bisa menjangkau router lewat IP VPN.</p>
+        <p>Pesanan ini sudah termasuk satu akun VPN Remote gratis untuk port API (8728). Setelah lunas, script L2TP-nya ada di menu VPN Remote, dan Mikhmon menjangkau router lewat IP VPN.</p>
         <p>Subdomain tidak bisa diganti setelah dipesan.</p>
     </aside>
 </div>

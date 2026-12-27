@@ -74,6 +74,7 @@ Route::middleware(['auth', 'email.verified'])->group(function () {
     // Hosting Mikhmon Online: pelanggan memilih subdomain sendiri
     Route::get('/dashboard/hosting/order', [HostingController::class, 'create'])->name('hosting.create');
     Route::post('/dashboard/hosting', [HostingController::class, 'store'])->middleware('throttle:10,1')->name('hosting.store');
+    Route::get('/dashboard/hosting/{order}', [HostingController::class, 'show'])->whereNumber('order')->name('hosting.show');
 
     // VPN Remote: daftar akun, order, kelola
     Route::get('/dashboard/vpn-remote', [VpnController::class, 'index'])->name('vpn.index');

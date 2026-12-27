@@ -59,3 +59,15 @@ Buat permanen lewat netplan. Di pelanggan, port API router (8728) harus terbuka 
 - Image yang dipakai: `animegasan/mikhmon:v3-latest` (Mikhmon v3, disarankan pembuatnya untuk pengguna Cloudflare). Port aplikasinya 80, jadi Traefik menunjuk ke port 80 dan container tidak perlu membuka port ke host. Image ini terakhir diperbarui sekitar 4 tahun lalu.
 - Container tanpa volume: data Mikhmon aman selama container tidak dihapus (restart dan stop tidak menghapus).
 - Jangan ekspos port 4500 ke internet.
+
+## VPN gratis untuk pemesan Mikhmon Online
+Setiap pesanan Mikhmon Online otomatis membuat satu akun VPN Remote berpaket `mikhmon` (gratis, satu port API 8728) yang terikat ke pesanan itu.
+- Aktif otomatis saat pesanan dibayar (OrderActivator memanggil `applyVpn`), port publik dibagikan, lalu disinkron ke MikroTik.
+- Masa aktif mengikuti pesanan Mikhmon, dan ikut diperpanjang saat pesanan diperpanjang. Tidak bisa dipesan atau diperpanjang terpisah.
+- Server yang dipakai: `VPN_BUNDLE_SERVER` (bawaan `idn1`). Bila `VPN_API_HOST_*` dan `VPN_API_USER_*` server itu kosong, bonus dilewati dan pesanan Mikhmon tetap berjalan.
+- Username VPN = subdomain Mikhmon (diberi akhiran angka bila bentrok), password acak. Script L2TP ada di menu VPN Remote > Kelola.
+- Pesanan lama tidak mendapat bonus. Untuk pesanan lama, buat manual atau pesan ulang.
+- Uji: `php artisan test --filter=MikhmonVpnBundleTest`.
+
+### Halaman Kelola Mikhmon Online
+`/dashboard/hosting/{pesanan}` (tombol Kelola di Server Saya) menampilkan alamat dan login Mikhmon, masa aktif, VPN bonus (IP VPN, alamat API publik, script L2TP dengan tombol Salin), langkah menghubungkan router, serta form ganti port API dan password VPN. Halaman ini hanya menampilkan data; form VPN memakai route VPN yang sudah ada.

@@ -123,7 +123,13 @@ class VpnAccount extends Model
      */
     public function applyOrder(Order $order): void
     {
+        $bundled = (bool) config("vpn.plans.{$this->plan}.bundled");
+
         if ($this->applied_order_id === $order->id) {
+            // Akun bonus Mikhmon: masa aktifnya mengikuti pesanan (pesanan yang sama diperpanjang, bukan dibuat baru).
+            if ($bundled && $order->expired_at && ! $this->expired_at?->equalTo($order->expired_at)) {
+                $this->update(['expired_at' => $order->expired_at, 'status' => 'active', 'needs_sync' => true]);
+            }
             if ($this->needs_sync) {
                 $this->syncNow(); // sinkron sebelumnya gagal: coba lagi saat admin menyimpan ulang
             }
@@ -142,7 +148,7 @@ class VpnAccount extends Model
             }
         }
         $this->activated_at = $this->activated_at ?? now();
-        $this->expired_at = Carbon::parse($base)->addMonthNoOverflow();
+        $this->expired_at = $bundled && $order->expired_at ? $order->expired_at : Carbon::parse($base)->addMonthNoOverflow();
         $this->status = 'active';
         $this->applied_order_id = $order->id;
         $this->needs_sync = true; // akun baru atau diperpanjang: server perlu menyamakan

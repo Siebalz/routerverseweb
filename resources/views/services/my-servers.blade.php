@@ -42,6 +42,9 @@
                     @endif
                 </dl>
                 <span class="{{ $server->status_badge_class }}">{{ $server->status_label }}</span>
+                @if ($server->category === 'hosting' && str_contains(strtolower($server->service_name), 'mikhmon'))
+                    <a class="btn btn-primary btn-sm" href="{{ route('hosting.show', $server) }}">Kelola<span class="sr-only"> {{ $server->service_name }}</span></a>
+                @endif
                 <a class="btn btn-line btn-sm" href="https://wa.me/{{ $wa }}?text={{ rawurlencode('Halo Routerverse, saya mau '.($server->status === 'expired' ? 'memperpanjang' : 'bertanya soal').' layanan: '.$server->service_name.'.') }}" target="_blank" rel="noopener">{{ $server->status === 'expired' ? 'Perpanjang via WhatsApp' : 'Tanya Admin' }}</a>
             </article>
         @endforeach

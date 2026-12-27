@@ -54,6 +54,13 @@ return [
     'plans' => [
         'port1' => ['name' => '1 Port', 'price' => 2000, 'desc' => 'Pilih satu: Winbox, API, atau port custom.', 'fixed' => null, 'choose' => ['winbox', 'api', 'custom']],
         'port4' => ['name' => '4 Port', 'price' => 4000, 'desc' => 'Winbox, API, WebFig, dan HTTPS sekaligus.', 'fixed' => ['winbox', 'api', 'webfig', 'https'], 'choose' => []],
+        // Bonus pemesan Mikhmon Online: satu port API (8728), gratis, ikut masa aktif pesanan Mikhmon. Tidak ditawarkan di halaman order VPN.
+        'mikhmon' => ['name' => 'API untuk Mikhmon (gratis)', 'price' => 0, 'desc' => 'Bonus Mikhmon Online.', 'fixed' => ['api'], 'choose' => [], 'bundled' => true],
+    ],
+
+    // Server VPN untuk bonus Mikhmon Online. Bila API server ini belum diisi, bonus dilewati dan pesanan Mikhmon tetap jalan.
+    'bundle' => [
+        'server' => env('VPN_BUNDLE_SERVER', 'idn1'),
     ],
 
     // Port tujuan yang umum dipakai di MikroTik.
