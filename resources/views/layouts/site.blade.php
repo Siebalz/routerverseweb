@@ -9,10 +9,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Routerverse')</title>
     <meta name="description" content="@yield('description', 'Setting jaringan MikroTik, remote server, hosting Mikhmon Online, serta template voucher hotspot dari Routerverse, Dayeuhkolot, Kab. Bandung.')">
-    <meta name="theme-color" content="#3B46F2">
+    <meta name="theme-color" content="#07080F" id="theme-color">
+    <meta name="color-scheme" content="dark light">
+    <script>try{var t=localStorage.getItem('rv-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
     <link rel="icon" type="image/png" href="{{ asset('image/favicon.png') }}">
     <link rel="preload" href="{{ asset('font/Poppins-Bold.woff2') }}" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="{{ asset('rv.css') }}">
+    <link rel="stylesheet" href="{{ asset('site.css') }}?v={{ @filemtime(public_path('site.css')) }}">
     @stack('head')
 </head>
 <body>
@@ -42,6 +44,10 @@
         </nav>
 
         <div class="nav-actions">
+            <button type="button" class="theme-btn" id="theme-btn" aria-label="Ganti tema terang atau gelap" title="Ganti tema">
+                <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+                <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            </button>
             @auth
                 <a class="btn btn-primary btn-sm" href="{{ route('dashboard') }}">Dashboard</a>
             @else
@@ -67,7 +73,7 @@
     <div class="container foot">
         <div>
             <a class="brand" href="{{ route('welcome') }}">
-                <img src="{{ asset('image/logo_putih_sm.png') }}" width="40" height="16" alt="">
+                <img src="{{ asset('image/logo_sm.png') }}" width="40" height="25" alt="">
                 Routerverse
             </a>
             <p style="margin-top:12px;max-width:44ch">Setting jaringan, remote server, dan hosting.</p>

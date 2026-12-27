@@ -115,3 +115,59 @@
     }
   }
 })();
+
+/* Tab peta topologi: panah kiri/kanan, Home, End */
+(function () {
+  'use strict';
+  document.querySelectorAll('[data-tabs]').forEach(function (root) {
+    var tabs = Array.prototype.slice.call(root.querySelectorAll('[role="tab"]'));
+    function select(tab, focus) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+        var p = document.getElementById(t.getAttribute('aria-controls'));
+        if (p) p.hidden = !on;
+      });
+      if (focus) tab.focus();
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { select(t, false); });
+      t.addEventListener('keydown', function (e) {
+        var n = null;
+        if (e.key === 'ArrowRight') n = tabs[(i + 1) % tabs.length];
+        else if (e.key === 'ArrowLeft') n = tabs[(i - 1 + tabs.length) % tabs.length];
+        else if (e.key === 'Home') n = tabs[0];
+        else if (e.key === 'End') n = tabs[tabs.length - 1];
+        if (n) { e.preventDefault(); select(n, true); }
+      });
+    });
+  });
+})();
+
+/* Tema terang atau gelap: pilihan disimpan di peramban, bawaannya mengikuti sistem */
+(function () {
+  'use strict';
+  var btn = document.getElementById('theme-btn');
+  if (!btn) return;
+  var root = document.documentElement;
+  var meta = document.getElementById('theme-color');
+  function current() {
+    var t = root.getAttribute('data-theme');
+    if (t === 'light' || t === 'dark') return t;
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  }
+  function paint() {
+    var t = current();
+    root.setAttribute('data-theme', t);
+    if (meta) meta.setAttribute('content', t === 'light' ? '#F7F7FC' : '#07080F');
+    btn.setAttribute('aria-label', t === 'light' ? 'Ganti ke tema gelap' : 'Ganti ke tema terang');
+  }
+  btn.addEventListener('click', function () {
+    var n = current() === 'light' ? 'dark' : 'light';
+    root.setAttribute('data-theme', n);
+    try { localStorage.setItem('rv-theme', n); } catch (e) {}
+    paint();
+  });
+  paint();
+})();

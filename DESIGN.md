@@ -1,6 +1,6 @@
 # DESIGN.md: Routerverse
 
-Status: USULAN dari agen, menunggu persetujuan pemilik. Catatan jujur: arah yang ditulis agen cenderung generik. Koreksi apa pun yang tidak terasa seperti Routerverse.
+Status: disetujui pemilik (Des 2026): gaya gelap ala kiro.dev, dengan dua mode. Permintaan "seperti Kiro" datang dari pemilik, jadi R-30 tidak dilanggar; yang ditiru hanya suasananya, bukan tata letaknya.
 
 Dial: ENERGY 2 / RHYTHM 2 / MOTION 1
 
@@ -15,55 +15,45 @@ Design Read: layanan setting jaringan dan remote server untuk pemilik RT/RW Net,
 
 ## Palet (inti 2 + 1 aksen, sisanya netral)
 
-| Peran | Nilai | Alasan |
-|---|---|---|
-| Inti 1: Indigo Routerverse | #3B46F2 | Warna logo awan dan sinyal milik Anda; jadi satu-satunya warna merek |
-| Inti 2: Tinta biru malam | #0E1230 | Teks dan blok gelap; satu keluarga warna dengan indigo, bukan hitam netral |
-| Aksen: Amber | #D98A3D | Dipakai hanya di momen pesan dan harga; kontras sengaja dengan indigo |
-| Netral | #FFFFFF, #F4F5FB, garis #D9DCEE, teks sekunder #4A4F6A | Kertas dan pemisah |
-| Status fungsional | hijau #0B7A5B (aktif/lunas), merah #B42342 (gagal/kedaluwarsa) | Hanya untuk status pesanan dan pembayaran, bukan dekorasi |
+| Peran | Gelap | Terang | Alasan |
+|---|---|---|---|
+| Inti 1: Indigo Routerverse | #3B46F2 (teks tautan #A3ABFF) | #3B46F2 (teks tautan #2F39D6) | Diambil dari awan di logo; satu-satunya warna merek, bukan ungu bawaan |
+| Inti 2: Tinta biru malam | latar #07080F, permukaan #0F1120 | latar #F7F7FC, teks #0E1230 | Satu keluarga dengan indigo, bukan hitam netral |
+| Aksen: Amber | #E0A15A | #8A5200 (teks), #E0A15A (tombol) | Hanya harga dan tombol WhatsApp |
+| Panel fokus | lavender #D9DCFF | #DDE0FF | Satu panel besar per halaman: peta topologi |
+| Status | hijau, merah, amber | hijau #0B7A55, merah #B4213F | Hanya status pesanan dan bayar |
 
-Dibuang dari versi sekarang: teal dan rose sebagai warna dekoratif, gradien indigo penuh di semua section, bola cahaya (glow), latar grid.
-
-Kontras: semua teks wajib 4.5:1. Teks sekunder #4A4F6A di atas #F4F5FB sekitar 7:1.
+Kontras semua teks 4.5:1 ke atas di kedua mode. Tanpa gradien, tanpa glow, tanpa latar grid.
 
 ## Tipografi
 
-- Judul: Poppins SemiBold dan Bold. Alasan: file Poppins sudah Anda simpan di `public/font`, bentuknya bulat geometris, cocok dengan bentuk awan di logo. Bukan pilihan default AI (Inter, Geist).
-- Isi: tumpukan font sistem. Alasan: pembeli sering memakai HP dengan kuota terbatas; tidak ada unduhan font tambahan, teks tampil langsung.
-- Monospace: hanya untuk perintah RouterOS atau alamat asli yang memang ditampilkan sebagai kode. Tidak dipakai sebagai gaya "terminal".
-- Tanpa label huruf kapital berspasi lebar.
+- Judul: Poppins SemiBold dan Bold. Alasan: bentuk bulat geometrisnya senada dengan awan di logo, file sudah ada di `public/font`. Bukan Space Grotesk atau Inter.
+- Isi: tumpukan font sistem. Alasan: pembeli memakai HP dengan kuota terbatas, teks langsung tampil.
+- Monospace sistem hanya untuk nilai literal yang memang disalin (nomor rekening). Label diagram memakai font isi, bukan gaya terminal.
 
 ## Motif identitas
 
-Busur sinyal dari logo (tiga busur seperempat lingkaran yang membesar). Dipakai satu kali per section sebagai penanda judul, dan sekali besar terpotong di hero. Tidak dipakai sebagai pola latar berulang.
+Busur sinyal dari logo: satu kali per judul section dan sekali besar terpotong di hero. Bukan pola latar.
 
-## Bentuk dan permukaan
+## Bentuk
 
-- Radius: tombol dan input 8px, kartu data 12px, tidak ada bentuk pil kecuali status yang memang berstatus.
-- Bayangan: hanya pada modal pembayaran (QRIS) dan dropdown, sebagai penanda elevasi.
-- Tanpa glassmorphism, tanpa glow. Fokus keyboard: garis 3px indigo dengan offset.
+Radius tombol dan input 12px, kartu 16px, panel fokus 28 sampai 40px. Tidak ada bentuk pil. Bayangan hanya pada dialog pembayaran.
 
 ## Komposisi (RHYTHM 2)
 
-Urutan mengikuti cara orang memesan, bukan template landing page:
-1. Hero: satu kalimat apa yang dikerjakan, dua tindakan nyata (Daftar dan Pesan lewat WhatsApp), gambar datacenter milik Anda.
-2. Setting jaringan: daftar layanan nyata (load balance, PPPoE, VPN L2TP, hotspot) sebagai baris berisi, bukan empat kartu identik.
-3. Perangkat yang ditangani: deretan logo merek asli yang sudah ada di `public/image/brands`, statis, bukan marquee.
-4. Remote server dan hosting: paket dan harga dari data nyata Anda.
-5. Template voucher: produk dari database, lengkap dengan kondisi kosong, memuat, dan gagal.
-6. Cara memesan dan membayar: langkah sesuai alur sebenarnya di aplikasi (pilih layanan, bayar, proses), siap diganti saat payment gateway aktif.
-7. Kontak dan footer sederhana dengan tautan yang benar-benar ada.
-
-Variasi antar section: ada yang dua kolom asimetris, ada daftar baris, ada blok gelap penuh lebar satu kali (bagian pesan), sisanya putih dan #F4F5FB.
+Hero dengan daftar "Yang baru" (tiga tautan nyata), peta topologi (VPN dan hotspot/FTTH/PPPoE, dua tab), baris layanan setting jaringan, merek perangkat yang ditangani, paket remote server sebagai baris, panel hosting, produk template, langkah pesan (empat langkah sesuai alur poin dan Duitku), kontak. Topologi memakai SVG di layar lebar dan alur tegak di ponsel.
 
 ## Gerak (MOTION 1)
 
-Hanya hover, fokus, buka-tutup menu dan modal. Tanpa reveal saat scroll, tanpa marquee, tanpa efek tilt atau kursor bercahaya. Semua gerak mati pada `prefers-reduced-motion`.
+Hanya hover, fokus, menu, tab, dan ganti tema. Mati pada `prefers-reduced-motion`.
 
-## Tema
+## Tema (R-21, R-34)
 
-Terang saja, tanpa tombol tema. Alasan: dilihat di HP siang hari, dan satu tema yang diuji penuh lebih baik daripada dua tema setengah jadi.
+Dua mode. Bawaan mengikuti sistem, tombol di header menyimpan pilihan (`rv-theme`). Gelap sebagai bawaan wajar untuk audiens teknisi jaringan; terang tersedia untuk dipakai siang hari di luar ruangan. Keduanya diuji di 1280 dan 390 piksel.
+
+## Tombol WhatsApp melayang
+
+Tidak dipakai di beranda karena menutupi diagram; beranda sudah punya tiga tombol WhatsApp. Tetap ada di halaman katalog.
 
 ## Siap payment gateway
 

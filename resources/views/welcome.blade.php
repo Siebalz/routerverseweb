@@ -5,9 +5,10 @@
 @php
     $wa = config('services.whatsapp.number');
     $waLink = fn (string $text) => 'https://wa.me/'.$wa.'?text='.rawurlencode($text);
-    // Pemesanan dan pembayaran dilakukan di dashboard pelanggan (pembayaran Midtrans menyusul).
+    // Pemesanan dan pembayaran dilakukan di dashboard pelanggan (poin, top up lewat Duitku).
     $pesanUrl   = auth()->check() ? route('services.index') : route('register');
-    $pesanLabel = auth()->check() ? 'Pesan di Dashboard' : 'Daftar untuk Memesan';
+    $pesanLabel = auth()->check() ? 'Pesan di Dashboard' : 'Daftar dan Pesan';
+    $hostingUrl = auth()->check() ? route('hosting.create') : route('register');
 
     $layanan = [
         ['Load Balance',  'Bagi beban ISP otomatis agar koneksi tetap stabil saat trafik tinggi.', 50000],
@@ -29,40 +30,62 @@
         ['4 Port', 'Satu paket untuk semua akses router', config('vpn.plans.port4.price'), ['Winbox, API, WebFig, dan HTTPS sekaligus', 'Port publik berurutan, mudah diingat', 'Script L2TP dengan watchdog siap tempel', 'Aktif otomatis setelah dibayar dengan poin']],
     ];
 
+    $domainHosting = config('provisioning.docker.base_domain');
     $hosting = [
-        ['Mikhmon Online', 'mikhmonwhite.PNG', 183, 193, config('provisioning.docker.price'), ['Akses Mikhmon Online 24/7', 'Remote dashboard dari mana saja', 'Kelola hotspot dan voucher', 'Dapat VPN port API']],
+        ['Mikhmon Online', 'mikhmonwhite.PNG', 183, 193, config('provisioning.docker.price'), ['Pilih alamat sendiri: nama.'.$domainHosting, 'Kelola hotspot dan voucher dari mana saja', 'Router dihubungkan lewat VPN Remote', 'Aktif otomatis setelah dibayar dengan poin']],
     ];
 
     $rp = fn ($n) => 'Rp '.number_format($n, 0, ',', '.');
 @endphp
 
+@section('nofab', '1')
 @section('content')
 
-{{-- 1. HERO: satu fokus, dua tindakan nyata --}}
+{{-- 1. HERO: judul besar di kiri, daftar "Yang baru" di kanan --}}
 <section class="hero" aria-labelledby="judul-hero">
     <x-arcs class="hero-arcs" />
     <div class="container hero-grid">
         <div>
-            <h1 id="judul-hero">Setting jaringan dan remote server untuk RT/RW Net, warnet, dan kantor</h1>
-            <p class="hero-lead">Kami mengerjakan konfigurasi MikroTik dari jarak jauh: load balance, PPPoE, hotspot, dan VPN. Anda pilih layanan, kami kerjakan tanpa perlu datang ke lokasi.</p>
+            <h1 id="judul-hero">Setting jaringan dan remote server untuk RT/RW Net</h1>
+            <p class="hero-lead">Kami mengerjakan konfigurasi MikroTik dari jarak jauh: load balance, PPPoE, hotspot, dan VPN. Cocok untuk RT/RW Net, warnet, dan kantor kecil. Anda pilih layanan, kami kerjakan tanpa perlu datang ke lokasi.</p>
             <div class="hero-actions">
                 @auth
                     <a class="btn btn-primary" href="{{ route('services.index') }}">Pesan Layanan</a>
                 @else
                     <a class="btn btn-primary" href="{{ route('register') }}">Daftar dan Pesan</a>
                 @endauth
+                <a class="btn btn-line" href="#topologi">Lihat Topologi</a>
                 <a class="btn btn-line" href="{{ $waLink('Halo Routerverse, saya mau konsultasi setting jaringan.') }}" target="_blank" rel="noopener">Chat Admin di WhatsApp</a>
             </div>
             <p class="hero-note">Dayeuhkolot, Kab. Bandung. Semua pekerjaan dilakukan secara remote.</p>
         </div>
-        <div class="hero-art">
-            <img src="{{ asset('image/datacenter.png') }}" width="512" height="512" alt="Ilustrasi server dan perangkat jaringan" fetchpriority="high">
+        <aside class="news" aria-labelledby="judul-baru">
+            <p class="news-title" id="judul-baru">Yang baru</p>
+            <ul>
+                <li><a href="#hosting">Mikhmon Online dengan alamat sendiri<small>Pilih subdomain, aktif setelah dibayar</small></a></li>
+                <li><a href="#remote-server">Remote Server 1 dan 4 port<small>Mulai {{ $rp(config('vpn.plans.port1.price')) }} per bulan</small></a></li>
+                <li><a href="#topologi">Peta topologi VPN dan hotspot<small>Susunan yang kami pasang di jaringan Anda</small></a></li>
+            </ul>
+        </aside>
+    </div>
+</section>
+
+{{-- 2. PETA TOPOLOGI: satu-satunya blok lavender, titik fokus beranda --}}
+<section id="topologi" class="sec" style="padding-top:0" aria-labelledby="judul-topologi">
+    <div class="container">
+        <div class="lav">
+            <div class="lav-head">
+                <x-arcs />
+                <h2 id="judul-topologi">Lihat jalurnya sebelum dipasang</h2>
+                <p>Dua susunan yang kami kerjakan: VPN untuk mengelola router dari jauh, dan hotspot dengan PPPoE di jaringan FTTH.</p>
+            </div>
+            <x-topology />
         </div>
     </div>
 </section>
 
-{{-- 2. SETTING JARINGAN: judul menempel di kiri, layanan berbaris di kanan --}}
-<section id="setting-jaringan" class="sec sec-canvas" aria-labelledby="judul-setting">
+{{-- 3. SETTING JARINGAN: judul menempel di kiri, layanan berbaris di kanan --}}
+<section id="setting-jaringan" class="sec" aria-labelledby="judul-setting">
     <div class="container split">
         <div class="split-head">
             <div class="sec-head">
@@ -84,8 +107,8 @@
     </div>
 </section>
 
-{{-- 3. PERANGKAT: logo statis, tanpa marquee --}}
-<section id="perangkat-jaringan" class="sec" aria-labelledby="judul-perangkat">
+{{-- 4. PERANGKAT: logo statis, tanpa marquee --}}
+<section id="perangkat-jaringan" class="sec sec-alt" aria-labelledby="judul-perangkat">
     <div class="container">
         <div class="sec-head">
             <h2 id="judul-perangkat">Merek perangkat yang bisa kami tangani</h2>
@@ -99,8 +122,8 @@
     </div>
 </section>
 
-{{-- 4. REMOTE SERVER: harga dalam baris, bukan tiga kartu --}}
-<section id="remote-server" class="sec sec-canvas" aria-labelledby="judul-remote">
+{{-- 5. REMOTE SERVER: harga dalam baris, bukan tiga kartu --}}
+<section id="remote-server" class="sec" aria-labelledby="judul-remote">
     <div class="container">
         <div class="sec-head">
             <x-arcs />
@@ -125,8 +148,8 @@
     </div>
 </section>
 
-{{-- 5. HOSTING --}}
-<section id="hosting" class="sec" aria-labelledby="judul-hosting">
+{{-- 6. HOSTING --}}
+<section id="hosting" class="sec sec-alt" aria-labelledby="judul-hosting">
     <div class="container">
         <div class="sec-head">
             <x-arcs />
@@ -146,15 +169,15 @@
                     <ul class="ticks">
                         @foreach ($fitur as $f) <li>{{ $f }}</li> @endforeach
                     </ul>
-                    <a class="btn btn-primary" href="{{ $pesanUrl }}">{{ $pesanLabel }}</a>
+                    <a class="btn btn-primary" href="{{ $hostingUrl }}">{{ auth()->check() ? 'Order Mikhmon Online' : 'Daftar dan Pesan' }}</a>
                 </article>
             @endforeach
         </div>
     </div>
 </section>
 
-{{-- 6. TEMPLATE VOUCHER: data dari database, dengan keadaan kosong --}}
-<section id="produk-kami" class="sec sec-canvas" aria-labelledby="judul-produk">
+{{-- 7. TEMPLATE VOUCHER: data dari database, dengan keadaan kosong --}}
+<section id="produk-kami" class="sec" aria-labelledby="judul-produk">
     <div class="container">
         <div class="sec-head">
             <x-arcs />
@@ -193,8 +216,8 @@
     </div>
 </section>
 
-{{-- 7. CARA PESAN: satu-satunya blok gelap, momen aksen --}}
-<section id="cara-pesan" class="sec sec-dark on-dark" aria-labelledby="judul-pesan">
+{{-- 8. CARA PESAN --}}
+<section id="cara-pesan" class="sec sec-alt" aria-labelledby="judul-pesan">
     <div class="container split">
         <div class="split-head">
             <div class="sec-head">
@@ -204,23 +227,23 @@
             </div>
             <div class="hero-actions" style="margin-top:0">
                 @auth
-                    <a class="btn btn-accent" href="{{ route('services.index') }}">Buka Layanan dan Paket</a>
+                    <a class="btn btn-primary" href="{{ route('services.index') }}">Buka Layanan dan Paket</a>
                 @else
-                    <a class="btn btn-accent" href="{{ route('register') }}">Daftar dan Pesan</a>
+                    <a class="btn btn-primary" href="{{ route('register') }}">Daftar dan Pesan</a>
                 @endauth
                 <a class="btn btn-line" href="{{ $waLink('Halo Routerverse, saya mau pesan layanan jaringan. Bisa dibantu?') }}" target="_blank" rel="noopener">Tanya via WhatsApp</a>
             </div>
         </div>
         <ol class="rows steps">
             <li><h3>Pilih layanan</h3><p>Pilih setting jaringan, remote server, atau hosting. Bingung memilih? Tanya admin lewat WhatsApp dulu.</p></li>
-            <li><h3>Kirim pesanan</h3><p>Masuk ke dashboard, buka Layanan dan Paket, lalu isi catatan singkat: merek router, jumlah ISP, dan kebutuhan Anda.</p></li>
-            <li><h3>Konfirmasi dan bayar</h3><p>Admin menghubungi Anda lewat WhatsApp untuk konfirmasi detail dan nominal. Pembayaran lewat QRIS atau transfer BCA, dan pembayaran otomatis lewat payment gateway menyusul.</p></li>
-            <li><h3>Dikerjakan dari jarak jauh</h3><p>Kami mengerjakan konfigurasi secara remote. Anda tidak perlu hadir di lokasi.</p></li>
+            <li><h3>Daftar dan isi poin</h3><p>Buat akun, verifikasi email, lalu isi saldo poin lewat menu Poin. Top up diproses lewat Duitku.</p></li>
+            <li><h3>Order dan bayar dengan poin</h3><p>Buka Layanan dan Paket, pilih layanan, lalu bayar dengan poin. Remote Server dan Mikhmon Online aktif otomatis setelah dibayar.</p></li>
+            <li><h3>Setting jaringan dikerjakan dari jarak jauh</h3><p>Untuk setting jaringan, admin menghubungi Anda lewat WhatsApp untuk detail pekerjaannya, lalu kami kerjakan secara remote.</p></li>
         </ol>
     </div>
 </section>
 
-{{-- 8. KONTAK --}}
+{{-- 9. KONTAK --}}
 <section id="kontak" class="sec" aria-labelledby="judul-kontak">
     <div class="container split">
         <div class="split-head">
@@ -242,4 +265,3 @@
 </section>
 
 @endsection
-
