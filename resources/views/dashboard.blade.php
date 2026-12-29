@@ -1,76 +1,160 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Dashboard')
+@section('title', 'Beranda')
 
 @php
     $wa = config('services.whatsapp.number');
-    $namaDepan = explode(' ', trim(Auth::user()->name))[0];
+    $user = Auth::user();
+    $namaDepan = explode(' ', trim($user->name))[0];
+
+    // Hanya membaca data untuk ditampilkan. Tidak ada perubahan data di halaman ini.
+    $mikhmon = $activeOrders->filter(fn ($o) => \App\Services\MikhmonVpnBonus::isMikhmon($o))->values();
+    $instances = \App\Models\ServerInstance::whereIn('order_id', $mikhmon->pluck('id'))->get()->keyBy('order_id');
+    $vpns = $user->vpnAccounts()->latest()->get();
+    $vpnPending = $vpns->first(fn ($v) => $v->display_status === 'pending');
+    $vpnActive = $vpns->first(fn ($v) => $v->display_status === 'active');
+    $menunggu = $latestOrder && $latestOrder->status === 'pending';
+    $perluPerhatian = $menunggu || $vpns->contains(fn ($v) => $v->display_status === 'expired') || $mikhmon->contains(fn ($o) => ($instances[$o->id]->status ?? null) === 'failed');
+    $kelolaOrder = $mikhmon->first();
 @endphp
 
 @section('content')
 <div class="pg-head">
     <div>
         <h1>Halo, {{ $namaDepan }}</h1>
-        <p>Pantau layanan yang aktif, pesan paket baru, dan lihat status pesanan Anda di sini.</p>
+        <p>Ini ringkasan layanan Anda hari ini.</p>
     </div>
-    <a class="btn btn-primary" href="{{ route('services.index') }}">Pesan Layanan atau Paket</a>
 </div>
 
-@if ($latestOrder && $latestOrder->status === 'pending')
-    <div class="callout" role="status">
-        <p><strong>{{ $latestOrder->service_name }}</strong> menunggu konfirmasi admin. Setelah dikonfirmasi, layanan muncul di Server Saya.</p>
-        <p><a href="{{ route('services.my-orders') }}">Lihat status pesanan</a></p>
+@if ($perluPerhatian)
+    <div class="status-band is-warn" role="status">
+        <span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 8v5M12 17h.01"/></svg></span>
+        <div>
+            <strong>Ada yang perlu dicek</strong>
+            <p>{{ $menunggu ? 'Pesanan terakhir menunggu konfirmasi atau pembayaran.' : 'Satu layanan butuh perhatian. Buka kartunya di bawah.' }}</p>
+        </div>
+    </div>
+@elseif ($activeOrders->isNotEmpty() || $vpns->isNotEmpty())
+    <div class="status-band" role="status">
+        <span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        <div>
+            <strong>Semua layanan berjalan normal</strong>
+            <p>Tidak ada pesanan yang menunggu dan tidak ada layanan bermasalah.</p>
+        </div>
     </div>
 @endif
 
-<div class="dash">
-    <section class="block" aria-labelledby="judul-aktif">
-        <h2 id="judul-aktif">Layanan aktif</h2>
-        @if ($activeOrders->isNotEmpty())
-            <ul class="list">
-                @foreach ($activeOrders->take(5) as $order)
-                    @php $sisa = $order->days_until_expired; @endphp
-                    <li>
-                        <span class="name">{{ $order->service_name }}</span>
-                        <span class="meta {{ $sisa !== null && $sisa <= 5 ? 'warn' : '' }}">
-                            @if ($order->expired_at)
-                                Aktif sampai {{ $order->expired_at->format('d M Y') }}@if ($sisa !== null && $sisa >= 0), {{ $sisa }} hari lagi @endif
-                            @else
-                                Sedang aktif
-                            @endif
-                        </span>
-                    </li>
-                @endforeach
-            </ul>
-            <p style="margin-top:12px"><a class="btn btn-line btn-sm" href="{{ route('services.my-servers') }}">Buka Server Saya</a></p>
+<section class="next-step" aria-label="Langkah berikutnya">
+    <div>
+        <span class="eyebrow">Langkah berikutnya</span>
+        @if ($menunggu)
+            <h2>Selesaikan pesanan {{ $latestOrder->service_name }}</h2>
+            <p>Bayar dengan poin atau tunggu konfirmasi admin. Layanan aktif otomatis setelah lunas.</p>
+        @elseif ($vpnPending && $kelolaOrder)
+            <h2>Sambungkan router MikroTik ke VPN</h2>
+            <p>Tempel skrip ke terminal router, lalu Mikhmon bisa membaca router lewat API.</p>
+        @elseif ($activeOrders->isEmpty() && $vpns->isEmpty())
+            <h2>Pesan layanan pertama Anda</h2>
+            <p>Pilih hosting Mikhmon, VPN Remote, atau setting jaringan.</p>
         @else
-            <div class="empty in-block">
-                <h3>Belum ada layanan aktif</h3>
-                <p>Pilih paket remote server, hosting, atau setting jaringan. Setelah pesanan dikonfirmasi, layanan tampil di sini.</p>
-                <a class="btn btn-primary" href="{{ route('services.index') }}">Pesan Sekarang</a>
-            </div>
+            <h2>Semua sudah siap dipakai</h2>
+            <p>Buka kartu layanan di bawah untuk mengelola atau menyalin alamatnya.</p>
         @endif
-    </section>
-
-    <div style="display:grid;gap:20px">
-        <section class="block" aria-labelledby="judul-akses">
-            <h2 id="judul-akses">Akses cepat</h2>
-            <ul class="list list-links">
-                <li><a href="{{ route('services.my-orders') }}"><span class="name">Pesanan Saya</span><span class="meta">Status pesanan dan pembayaran</span></a></li>
-                <li><a href="{{ route('products.index') }}"><span class="name">Template Voucher Hotspot</span><span class="meta">Lihat dan beli template siap pakai</span></a></li>
-                <li><a href="https://kuma.routerverse.id/status/routerverse" target="_blank" rel="noopener"><span class="name">Status Server</span><span class="meta">Cek uptime layanan, buka di tab baru</span></a></li>
-                <li><a href="https://wa.me/{{ $wa }}" target="_blank" rel="noopener"><span class="name">Hubungi Support</span><span class="meta">Chat tim kami lewat WhatsApp</span></a></li>
-            </ul>
-        </section>
-
-        <section class="block" aria-labelledby="judul-akun">
-            <h2 id="judul-akun" style="margin-bottom:12px">Akun</h2>
-            <dl class="kv">
-                <div><dt>Nama</dt><dd>{{ Auth::user()->name }}</dd></div>
-                <div><dt>Email</dt><dd>{{ Auth::user()->email }}</dd></div>
-                <div><dt>Bergabung sejak</dt><dd>{{ Auth::user()->created_at?->format('d M Y') ?? '-' }}</dd></div>
-            </dl>
-        </section>
     </div>
+    @if ($menunggu)
+        <a class="btn btn-primary" href="{{ route('services.my-orders') }}">Lihat pesanan</a>
+    @elseif ($vpnPending && $kelolaOrder)
+        <a class="btn btn-primary" href="{{ route('hosting.show', $kelolaOrder) }}">Lihat panduan</a>
+    @elseif ($activeOrders->isEmpty() && $vpns->isEmpty())
+        <a class="btn btn-primary" href="{{ route('services.index') }}">Pesan layanan</a>
+    @endif
+</section>
+
+<div class="cards">
+    {{-- Hosting Mikhmon --}}
+    <article class="card" aria-labelledby="k-hosting">
+        <div class="card-head">
+            <h2 id="k-hosting">Hosting Mikhmon</h2>
+            @if ($mikhmon->isNotEmpty())
+                <span class="order-badge-done">{{ $mikhmon->count() }} aktif</span>
+            @else
+                <span class="order-badge-cancel">Belum ada</span>
+            @endif
+        </div>
+        @forelse ($mikhmon->take(2) as $o)
+            @php $inst = $instances[$o->id] ?? null; @endphp
+            <div class="copy-row">
+                <span>{{ $inst?->mikhmon_subdomain ?: 'Sedang disiapkan' }}</span>
+                <a class="btn btn-line btn-sm" href="{{ route('hosting.show', $o) }}">Kelola<span class="sr-only"> {{ $inst?->mikhmon_subdomain }}</span></a>
+            </div>
+        @empty
+            <p class="note">Mikhmon siap pakai di alamat sendiri, sudah termasuk VPN API gratis.</p>
+        @endforelse
+        @if ($mikhmon->isNotEmpty() && $mikhmon->first()->expired_at)
+            <p class="note">Jatuh tempo terdekat: {{ $mikhmon->sortBy('expired_at')->first()->expired_at->format('d M Y') }}</p>
+        @endif
+        @if ($mikhmon->isNotEmpty())
+            <a class="btn btn-primary" href="{{ route('services.my-servers') }}">Lihat semua hosting</a>
+        @else
+            <a class="btn btn-primary" href="{{ route('hosting.create') }}">Pesan Mikhmon Online</a>
+        @endif
+    </article>
+
+    {{-- VPN Remote --}}
+    <article class="card" aria-labelledby="k-vpn">
+        <div class="card-head">
+            <h2 id="k-vpn">VPN Remote</h2>
+            @if ($vpns->isEmpty())
+                <span class="order-badge-cancel">Belum ada</span>
+            @elseif ($vpnPending)
+                <span class="order-badge-pending">Menunggu router</span>
+            @elseif ($vpnActive)
+                <span class="order-badge-done">Aktif</span>
+            @else
+                <span class="order-badge-expired">Expired</span>
+            @endif
+        </div>
+        @if ($vpns->isEmpty())
+            <p class="note">Akses router dari mana saja lewat IP publik dan port yang Anda pilih.</p>
+            <a class="btn btn-primary" href="{{ route('vpn.create') }}">Pesan VPN Remote</a>
+        @else
+            @php $v = $vpnPending ?? $vpnActive ?? $vpns->first(); @endphp
+            <p class="note">{{ $v->plan_name }}@if ($v->expired_at), sampai {{ $v->expired_at->format('d M Y') }}@endif</p>
+            @if ($vpnPending)
+                <p class="note">Router belum tersambung. Pasang skrip dulu dari halaman layanan.</p>
+            @endif
+            <a class="btn btn-primary" href="{{ route('vpn.show', $v) }}">{{ $vpnPending ? 'Salin skrip router' : 'Kelola VPN' }}</a>
+        @endif
+    </article>
+
+    {{-- Poin --}}
+    <article class="card" aria-labelledby="k-poin">
+        <div class="card-head">
+            <h2 id="k-poin">Poin</h2>
+            <span class="note">Saldo Anda</span>
+        </div>
+        <p class="big">Rp {{ number_format((int) $user->points, 0, ',', '.') }}</p>
+        <p class="note">Dipakai untuk bayar Mikhmon Online dan VPN Remote.</p>
+        <a class="btn btn-line" href="{{ route('points.index') }}">Top up poin</a>
+    </article>
+
+    {{-- Pesanan --}}
+    <article class="card" aria-labelledby="k-pesanan">
+        <div class="card-head">
+            <h2 id="k-pesanan">Pesanan</h2>
+            @if ($latestOrder)
+                <span class="{{ $latestOrder->status_badge_class }}">{{ $latestOrder->status_label }}</span>
+            @else
+                <span class="order-badge-cancel">Kosong</span>
+            @endif
+        </div>
+        @if ($latestOrder)
+            <p><strong>{{ $latestOrder->service_name }}</strong></p>
+            <p class="note">Pesanan terakhir Anda.</p>
+        @else
+            <p class="note">Belum ada pesanan. Pesanan Anda muncul di sini.</p>
+        @endif
+        <a class="btn btn-line" href="{{ route('services.my-orders') }}">Lihat semua pesanan</a>
+    </article>
 </div>
 @endsection

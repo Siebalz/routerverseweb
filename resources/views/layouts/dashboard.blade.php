@@ -1,4 +1,7 @@
-@php $u = Auth::user(); @endphp
+@php
+    $u = Auth::user();
+    $hostingCount = $u->orders()->whereIn('status', \App\Models\Order::ACTIVE_STATUSES)->where('category', 'hosting')->count();
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -11,6 +14,7 @@
     <link rel="preload" href="{{ asset('font/Poppins-Bold.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ asset('rv.css') }}">
     <link rel="stylesheet" href="{{ asset('app.css') }}">
+    <script>try{var t=localStorage.getItem('rv-theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
     @stack('head')
 </head>
 <body class="app-body">
@@ -23,14 +27,16 @@
             Routerverse
         </a>
         <nav aria-label="Navigasi dashboard">
-            <a href="{{ route('dashboard') }}" @if(request()->routeIs('dashboard')) aria-current="page" @endif>Dashboard</a>
-            <a href="{{ route('services.index') }}" @if(request()->routeIs('services.index')) aria-current="page" @endif>Layanan dan Paket</a>
+            <a href="{{ route('dashboard') }}" @if(request()->routeIs('dashboard')) aria-current="page" @endif>Beranda</a>
+            <a href="{{ route('services.my-servers') }}" @if(request()->routeIs('services.my-servers', 'hosting.*')) aria-current="page" @endif>Hosting @if($hostingCount > 0)<span class="count">{{ $hostingCount }}</span>@endif</a>
             <a href="{{ route('vpn.index') }}" @if(request()->routeIs('vpn.*')) aria-current="page" @endif>VPN Remote</a>
-            <a href="{{ route('services.my-orders') }}" @if(request()->routeIs('services.my-orders')) aria-current="page" @endif>Pesanan Saya</a>
-            <a href="{{ route('points.index') }}" @if(request()->routeIs('points.*')) aria-current="page" @endif>Poin Saya <span class="pts">Rp {{ number_format((int) $u->points, 0, ',', '.') }}</span></a>
-            <a href="{{ route('services.my-servers') }}" @if(request()->routeIs('services.my-servers')) aria-current="page" @endif>Server Saya</a>
-            <a href="{{ route('products.index') }}" @if(request()->routeIs('products.*')) aria-current="page" @endif>Template Voucher</a>
-            <a href="{{ route('security.index') }}" @if(request()->routeIs('security.*')) aria-current="page" @endif>Keamanan Akun</a>
+            <a href="{{ route('points.index') }}" @if(request()->routeIs('points.*')) aria-current="page" @endif>Poin <span class="pts">Rp {{ number_format((int) $u->points, 0, ',', '.') }}</span></a>
+            <a href="{{ route('services.my-orders') }}" @if(request()->routeIs('services.my-orders')) aria-current="page" @endif>Pesanan</a>
+            <a href="https://wa.me/{{ config('services.whatsapp.number') }}" target="_blank" rel="noopener">Bantuan</a>
+
+            <p class="nav-title">Lainnya</p>
+            <a class="nav-minor" href="{{ route('products.index') }}" @if(request()->routeIs('products.*')) aria-current="page" @endif>Template Voucher</a>
+            <a class="nav-minor" href="{{ route('security.index') }}" @if(request()->routeIs('security.*')) aria-current="page" @endif>Keamanan Akun</a>
 
             @if ($u->isAdmin())
                 <p class="nav-title">Admin</p>
@@ -53,8 +59,14 @@
                 <img src="{{ asset('image/logo_sm.png') }}" width="40" height="25" alt="">
                 Routerverse
             </a>
-            <div class="top-user"><strong>{{ $u->name }}</strong><span>{{ $u->isAdmin() ? 'Admin' : $u->email }}</span></div>
-            <button id="menu-btn" class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+            <div class="top-actions">
+                <a class="btn btn-primary btn-sm" href="{{ route('services.index') }}">Pesan layanan</a>
+                <button type="button" class="theme-btn" id="theme-btn" aria-label="Ganti tema terang atau gelap" title="Ganti tema">
+                    <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+                    <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+                </button>
+                <button id="menu-btn" class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+            </div>
         </header>
 
         <main id="isi" class="app-content">
